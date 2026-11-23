@@ -22,7 +22,7 @@
     muscleLoad,
     PAIR,
     quickOptions,
-    restFor,
+    restOf,
     setsText,
     type Logged,
     type Perf
@@ -35,6 +35,7 @@
   import Picker from '../../../lib/ui/Picker.svelte';
   import Plates from '../../../lib/ui/Plates.svelte';
   import RestTimer from '../../../lib/ui/RestTimer.svelte';
+  import { asWork } from '../../../lib/timer';
   import Thumb from '../../../lib/ui/Thumb.svelte';
   import type { load } from './+page.server';
 
@@ -212,10 +213,19 @@
     const s = e.sets[j];
     if (f === 'minutes') s.seconds = n === undefined ? undefined : Math.round(n * 60);
     else if (f === 'reps') s.reps = n === undefined ? undefined : Math.round(n);
-    else if (f === 'seconds') {
-      s.seconds = n === undefined ? undefined : Math.round(n);
-      if (n) rest?.suggest(Math.round(n));
-    } else s.kg = n;
+    else if (f === 'seconds') s.seconds = n === undefined ? undefined : Math.round(n);
+    else s.kg = n;
+    if ((f === 'seconds' || f === 'minutes') && s.seconds) loadWork(e, s.seconds);
+    queue();
+  }
+  /** A seconds field was focused or typed in: its time waits in the timer as the work, the exercise's rest after it. */
+  function loadWork(e: ExerciseItem, seconds: number | undefined) {
+    rest?.load({ work: asWork(seconds), rest: restOf(e), label: t(e.name) });
+  }
+  function setRest(e: ExerciseItem, v: string) {
+    const n = parse(v);
+    e.rest_s = n && n > 0 ? Math.min(3600, Math.round(n)) : undefined;
+    if (e.rest_s) rest?.load({ rest: e.rest_s, label: t(e.name) });
     queue();
   }
   function tickSet(i: number, j: number) {
@@ -254,7 +264,7 @@
     if (s.done) {
       pop = `${xi}-${j}`;
       buzz(15);
-      rest?.suggest(restFor(e.ref));
+      rest?.ticked(restOf(e), t(e.name));
       const others = e.sets.filter((x, k) => k !== j && x.done);
       const rec =
         isRecord(e, j, bests[i]) &&
@@ -542,9 +552,9 @@
                 </label>
                 <input inputmode="numeric" enterkeyhint="done" data-f="amount" aria-label={t('Reps')} value={set.reps ?? ''} placeholder={p?.reps ? String(p.reps) : '0'} oninput={(ev) => setValue(e, j, 'reps', ev.currentTarget.value)} />
               {:else if e.unit === 'minutes'}
-                <input inputmode="decimal" enterkeyhint="done" data-f="amount" aria-label={t('Minutes')} value={set.seconds ? set.seconds / 60 : ''} placeholder={p?.seconds ? fmtN(p.seconds / 60, t.locale) : '0'} oninput={(ev) => setValue(e, j, 'minutes', ev.currentTarget.value)} />
+                <input inputmode="decimal" enterkeyhint="done" data-f="amount" aria-label={t('Minutes')} value={set.seconds ? set.seconds / 60 : ''} placeholder={p?.seconds ? fmtN(p.seconds / 60, t.locale) : '0'} onfocus={() => loadWork(e, set.seconds ?? p?.seconds)} oninput={(ev) => setValue(e, j, 'minutes', ev.currentTarget.value)} />
               {:else}
-                <input inputmode="numeric" enterkeyhint="done" data-f="amount" aria-label={t('Seconds')} value={set.seconds ?? ''} placeholder={p?.seconds ? String(p.seconds) : '0'} oninput={(ev) => setValue(e, j, 'seconds', ev.currentTarget.value)} />
+                <input inputmode="numeric" enterkeyhint="done" data-f="amount" aria-label={t('Seconds')} value={set.seconds ?? ''} placeholder={p?.seconds ? String(p.seconds) : '0'} onfocus={() => loadWork(e, set.seconds ?? p?.seconds)} oninput={(ev) => setValue(e, j, 'seconds', ev.currentTarget.value)} />
               {/if}
               <button type="button" class="chk" aria-pressed={!!set.done} aria-label={t('Mark the set as done')} onclick={() => tickSet(i, j)}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
@@ -557,6 +567,7 @@
         {#if prev?.note && !e.note}<div class="muted small lastnote">{t('Note from last time:')} <i>{prev.note}</i></div>{/if}
         <div class="ex-foot">
           <button type="button" class="btn-plain btn-sm" onclick={() => addSet(e, i)}>+ {t('Add a set')}</button>
+          <label class="ex-rest">{t('Rest')}<input inputmode="numeric" enterkeyhint="done" aria-label={t('Rest after a set, seconds')} value={e.rest_s ?? ''} placeholder={String(restOf(e))} onfocus={() => rest?.load({ rest: restOf(e), label: t(e.name) })} oninput={(ev) => setRest(e, ev.currentTarget.value)} />s</label>
           <span class="tools">
             {#if !noteOpen[i] && !e.note}<button type="button" class="tool" onclick={() => (noteOpen[i] = true)}>{t('Note')}</button>{/if}
             {#if bar}<button type="button" class="tool" onclick={() => (sheet = { mode: 'plates', ex: i, kg: platesFor(e, prev) })}>{t('Plates')}</button>{/if}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bestBefore, historyOf, imageOf, isRecord, keyOf, lastPerf, muscleLoad, plateMath, quickOptions, recovery, setsText, usedOn, type Logged } from './gym';
+import { bestBefore, historyOf, imageOf, isRecord, keyOf, lastPerf, muscleLoad, plateMath, quickOptions, recovery, restOf, setsText, usedOn, type Logged } from './gym';
 import { LIBRARY } from './library';
 import type { ExerciseItem } from './model';
 
@@ -34,5 +34,10 @@ describe('the gym side', () => {
     expect(recovery(history, '2026-11-13').quads).toBe(1);
     expect(plateMath(100, 20)).toEqual({ out: [25, 15], rest: 0 });
     expect(plateMath(61.5, 20).rest).toBe(0.25);
+  });
+  it('rests as the exercise says, else as the library does', () => {
+    expect(restOf({ ref: 'squat' })).toBe(180);
+    expect(restOf({ ref: 'squat', rest_s: 60 })).toBe(60);
+    expect(restOf({ ref: undefined })).toBe(90);
   });
 });

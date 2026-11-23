@@ -15,7 +15,7 @@ Assistant extension: training plans and workouts of any kind. Kind `native`, sco
   ago (copy it), the week's workouts, templates, recovery of the muscles on a body map.
 - `/training/session/<id>` (and `/training/session/new`): the workout. Saved a moment after every change.
   Last time's sets as hints and quick fills (the same, a step heavier, one more rep), tick sets, records
-  with confetti, the muscles at work, the rest timer, the plate calculator, notes; runs with time,
+  with confetti, the muscles at work, a work and rest timer (a seconds field loads it), the plate calculator, notes; runs with time,
   distance and blocks for the watch (repeats, pace or heart rate targets); a summary at the end.
 - `/training/plans`: active, waiting and finished plans; `/training/plans/<id>`: a plan and its workouts.
 - `/training/library`: every exercise with its photos (start and end of the movement, animated), the
