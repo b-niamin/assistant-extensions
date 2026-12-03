@@ -3,7 +3,7 @@
   "name": "Training Plans",
   "short": "Plans",
   "description": "Training plans with one active, and workouts made of anything: a run, exercises from the library, the sauna. Tick sets, a work and rest timer, the week and the calendar. Built mostly with Claude.",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "kind": "native",
   "scope": "profile",
   "accessory": "headband",

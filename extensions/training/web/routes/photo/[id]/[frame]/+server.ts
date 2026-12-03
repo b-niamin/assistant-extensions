@@ -3,7 +3,9 @@ import { error, type ExtHandler } from '$shell';
 import { picture } from '../../../../lib/photos.server';
 
 export const GET: ExtHandler = async ({ params }, ctx) => {
-  const frame = params.frame === '1' ? 1 : params.frame === '0' ? 0 : null;
+  // The shell types params for its own catch-all route; this route's segments are id and frame.
+  const { frame: f } = params as Record<string, string | undefined>;
+  const frame = f === '1' ? 1 : f === '0' ? 0 : null;
   if (frame === null || !params.id) throw error(404, 'Not found');
   const pic = await ctx.db((sql) => picture(sql, ctx.dataProfileId!, params.id!, frame));
   if (!pic) throw error(404, 'No such photo');
