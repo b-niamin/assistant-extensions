@@ -1,7 +1,7 @@
 # AGENTS.md (monitor extension)
 
 Rules of the shell's `AGENTS.md` and `specs/002-extensions.md` apply. In short: import from the shell only
-`$shell` / `$shell/ui`; the look is the shell's tokens and Pingo (`specs/001-design.md`).
+`$shell` / `$shell/ui`; the look is the shell's tokens and Beni (`specs/001-design.md`).
 
 ## How it works
 
@@ -18,7 +18,7 @@ Rules of the shell's `AGENTS.md` and `specs/002-extensions.md` apply. In short: 
   `/proc/<pid>/environ` of host processes. Logging, settings and the database login come from the
   worker's `assistant` module. Log: `/worker/logs/monitor.collector.log`;
   `docker compose exec worker ext-run monitor collector python -m collector once` prints one reading.
-- Web: `web/lib/data.server.ts` reads, `web/lib/monitor.ts` (units, thresholds, Pingo, problems,
+- Web: `web/lib/data.server.ts` reads, `web/lib/monitor.ts` (units, thresholds, Beni, problems,
   buckets) and `web/lib/tile.ts` are pure and tested in `monitor.test.ts`. The chart is the shell's `LineChart`
   (`$shell/ui`). The page polls `/monitor/state` every 30 s.
 

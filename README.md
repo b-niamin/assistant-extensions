@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/mascot.svg" alt="Pingo, the assistant's mascot: an orange jelly-bean runner in a sweatband" width="128" />
+<img src="docs/mascot.svg" alt="Beni, the assistant's mascot: an orange jelly-bean runner in a sweatband" width="128" />
 
 # Assistant extensions
 
