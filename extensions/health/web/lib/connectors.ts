@@ -128,6 +128,8 @@ export function writeLine(w: Pick<Write, 'target' | 'op' | 'state' | 'error'>, t
     'garmin.remove_workout': 'Workout removed from Garmin',
     'garmin.add_weight': 'Weight to Garmin',
     'garmin.edit_activity': 'Garmin activity edited',
+    'garmin.update_profile': 'Garmin profile saved',
+    'garmin.refresh_profile': 'Garmin profile fetched',
     'strava.edit_activity': 'Strava activity edited'
   };
   const state: Record<string, string> = { queued: 'waiting', running: 'running', done: 'done', failed: 'failed', unsupported: 'not supported' };

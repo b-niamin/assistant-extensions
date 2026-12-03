@@ -11,7 +11,7 @@ from typing import Any, Callable
 
 from garmin_core.errors import InvalidWorkout, NotAuthenticated
 
-from . import garmin_writes
+from . import garmin_profile, garmin_writes
 from .http import HttpError
 from .oauth import NotConnected
 
@@ -21,6 +21,8 @@ OPS: dict[tuple[str, str], tuple[str, ...]] = {
     ("garmin", "remove_workout"): ("ref",),
     ("garmin", "add_weight"): ("kg", "at"),
     ("garmin", "edit_activity"): ("activity_id",),
+    ("garmin", "update_profile"): (),
+    ("garmin", "refresh_profile"): (),
     ("strava", "edit_activity"): ("strava_id",),
 }
 
@@ -44,6 +46,8 @@ class Runner:
             return getattr(self, f"_{item['target']}_{item['op']}")(item["profile"], payload)
         except (NotAuthenticated, NotConnected) as e:
             return "failed", None, str(e) or f"{item['target']} is not connected"
+        except garmin_profile.ProfileError as e:
+            return "failed", None, str(e)
         except InvalidWorkout as e:
             return "failed", None, f"workout not valid: {e}"
         except HttpError as e:
@@ -93,6 +97,22 @@ class Runner:
         garmin_writes.edit_activity(self._api(profile), str(p["activity_id"]), title, description)
         self.store.garmin_edited(profile, str(p["activity_id"]), title, description)
         return "done", {"activity_id": str(p["activity_id"])}, None
+
+    def _garmin_update_profile(self, profile: str, p: dict[str, Any]):
+        garmin_profile.check(p)
+        api = self._api(profile)
+        sent = garmin_profile.update(api, p)
+        self._refresh(profile, api)
+        return "done", {"sent": sent}, None
+
+    def _garmin_refresh_profile(self, profile: str, p: dict[str, Any]):
+        snap = self._refresh(profile, self._api(profile))
+        return "done", {"errors": snap["errors"]} if snap["errors"] else {}, None
+
+    def _refresh(self, profile: str, api: Any) -> dict[str, Any]:
+        snap = garmin_profile.fetch(api)
+        self.store.put_garmin_profile(profile, snap)
+        return snap
 
     # -- Strava ----------------------------------------------------------------
     def _strava_edit_activity(self, profile: str, p: dict[str, Any]):

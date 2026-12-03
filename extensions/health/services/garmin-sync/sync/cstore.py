@@ -162,6 +162,13 @@ class ConnectorStore:
                 (profile, days),
             )}
 
+    # -- the Garmin user profile, read again after a write --------------------------
+    def put_garmin_profile(self, profile: str, snap: dict[str, Any]) -> None:
+        from . import garmin_profile
+
+        with self._conn() as c:
+            c.execute(garmin_profile.SAVE_SQL, garmin_profile.save_args(profile, snap))
+
     # -- outbox ------------------------------------------------------------------
     def queue(self, profile: str, target: str, op: str, payload: dict[str, Any], by: str = "service") -> str:
         oid = uuid.uuid4().hex

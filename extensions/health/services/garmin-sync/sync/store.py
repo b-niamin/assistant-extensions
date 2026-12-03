@@ -105,6 +105,13 @@ class Store:
                     (profile, activity_id),
                 )
 
+    # -- the Garmin user profile -------------------------------------------------
+    def put_garmin_profile(self, profile: str, snap: dict[str, Any]) -> None:
+        from . import garmin_profile
+
+        with self._conn() as c:
+            c.execute(garmin_profile.SAVE_SQL, garmin_profile.save_args(profile, snap))
+
     # -- weight / planned ------------------------------------------------------
     def put_weight(self, profile: str, points: list[dict[str, Any]]) -> None:
         if not points:

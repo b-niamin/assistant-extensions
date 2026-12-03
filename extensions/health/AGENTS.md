@@ -26,7 +26,8 @@ Every table is keyed by `profile_id` (read with `psql "$CLAUDE_RO_DATABASE_URL"`
 | `health.secret_garmin_tokens` | encrypted Garmin logins; only the services can read it |
 | `health.synced_strava_activities` | Strava activities (name, description, sport, start, raw), `garmin_activity_id` = the Garmin activity of the same workout (start within 2 min) |
 | `health.synced_weight` (`source` = `withings`) | Withings weigh-ins, the day's latest; `raw` has fat %, muscle, water, bone |
-| `health.outbox` | writes to the sources (`garmin`: send_workout, remove_workout, add_weight, edit_activity; `strava`: edit_activity), run in order by `connectors`; `state` queued/running/done/failed/unsupported |
+| `health.garmin_profile` | the Garmin user profile as Garmin answers it: `settings` (user-settings: userData, userSleep), `hr_zones` and `power_zones` (one object per sport), `errors`, `fetched_at`; refreshed by every garmin-sync pass and after each profile write |
+| `health.outbox` | writes to the sources (`garmin`: send_workout, remove_workout, add_weight, edit_activity, update_profile, refresh_profile; `strava`: edit_activity), run in order by `connectors`; `state` queued/running/done/failed/unsupported |
 | `health.pushed_workouts` | workouts this app put on the Garmin calendar, by the caller's `ref` (sending a ref again replaces it) |
 | `health.connector_options` | per-profile switches (`withings_to_garmin` = `{on, since}`) |
 | `health.oauth_pending`, `health.secret_oauth` | an OAuth sign-in in progress; the encrypted Strava/Withings logins (own API app + tokens, service only) |
@@ -62,6 +63,17 @@ Garmin writes beyond workouts (weigh-in, activity name and description) are in `
   app's plan on the watch, with that app's ids as `ref`), `add_weight`, `copy_weights_to_garmin`, `configure`,
   `sync_now`; `writes` says how each ended. The calendar hides Garmin planned workouts that are in
   `pushed_workouts` (same day and title): the extension that sent them shows them already.
+
+## The Garmin profile
+
+Page `/health/profile` (manifest `pages`: Overview, Profile): weight, height, birth date, gender, sleep times,
+lactate threshold HR, threshold pace and VO2 max (read only), heart-rate zones and power zones per sport, each
+editable in a sheet ("Calculate" fills the floors from max/resting/LTHR or FTP). `web/lib/profile.ts` reads the raw
+JSON and checks a change; saving queues `add_weight` (a new weight is a weigh-in) and/or `update_profile`;
+`sync/garmin_profile.py` does a read-modify-write of user-settings, heartRateZones and powerZones (paths are
+ASSUMPTIONs, from python-garminconnect / garminconnect-js) and reads the profile again. Opening the page asks for
+a `refresh_profile` when the copy is older than 15 minutes. Tools: `garmin_profile`, `update_garmin_profile`.
+Garmin's API has no pace zones.
 
 ## garmin-sync
 

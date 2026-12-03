@@ -581,7 +581,7 @@ def _connectapi(api: Any, path: str) -> Any:
 
 
 def connectapi_write(
-    api: Any, path: str, method: str, payload: dict[str, Any] | None = None
+    api: Any, path: str, method: str, payload: dict[str, Any] | list[Any] | None = None
 ) -> Any:
     """A NON-GET connectapi call — the only write path to Garmin (spec 050).
 

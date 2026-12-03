@@ -21,6 +21,8 @@ import {
 import { activityById } from './lib/activity.server';
 import { AI_STREAMS, aiLaps, aiSamples, aiSummary, extrasOf, hrZones } from './lib/activity';
 import { latestReadings, recentActivities, recentSeries } from './lib/health.server';
+import { garminProfile, profileWrites, queueProfileChange, queueProfileRefresh } from './lib/profile.server';
+import { changeProblems, HR_FLOORS, HR_METHODS, POWER_FLOORS, type ProfileChange } from './lib/profile';
 import { METRICS } from './lib/metrics';
 
 const BY = 'tool';
@@ -326,6 +328,102 @@ export const tools: ExtTool[] = [
       })
   },
   {
+    name: 'garmin_profile',
+    title: 'The Garmin user profile and zones',
+    readOnly: true,
+    description:
+      'The Garmin Connect user profile as Garmin has it: weight (kg, the latest weigh-in), height (cm), birth date, ' +
+      'gender, lactate threshold heart rate, threshold pace (s/km, measured by the watch, read only), VO2 max, ' +
+      'bedtime and wake time, heart rate zones per sport (method HR_MAX | HR_RESERVE | LACTATE_THRESHOLD, max, ' +
+      'resting and threshold HR, floors = where zone 1..5 starts, bpm) and power zones per sport (FTP, floors of ' +
+      'zone 1..7, W). `fetched_at` says how fresh it is; `refresh: true` fetches it again from Garmin (queued, a few ' +
+      'seconds; call again to read it). Garmin has no pace zones in its API. Change it with update_garmin_profile.',
+    input: { type: 'object', properties: { refresh: { type: 'boolean' } } },
+    run: (args, ctx) =>
+      ctx.db(async (sql) => {
+        const p = ctx.dataProfileId!;
+        const refreshing = args.refresh === true ? await queueProfileRefresh(sql, p, BY) : null;
+        const [profile, recent] = await Promise.all([garminProfile(sql, p), profileWrites(sql, p, 5)]);
+        return {
+          profile: profile ?? null,
+          ...(profile ? {} : { note: 'Not fetched yet: is Garmin connected? Call with refresh: true.' }),
+          ...(refreshing ? { refreshing } : {}),
+          recent_writes: recent.map((w) => ({ id: w.id, op: w.op, state: w.state, error: w.error, at: w.requestedAt }))
+        };
+      })
+  },
+  {
+    name: 'update_garmin_profile',
+    title: 'Change the Garmin profile and zones',
+    readOnly: false,
+    destructive: true,
+    description:
+      'Change the Garmin Connect profile; give only what changes. weight_kg (20-400) is added as a weigh-in now. ' +
+      'settings: {height_cm, birth_date YYYY-MM-DD, gender MALE|FEMALE, lactate_threshold_hr, sleep_time HH:MM, ' +
+      'wake_time HH:MM}. hr_zones: [{sport DEFAULT|RUNNING|CYCLING|..., method?, max_hr?, resting_hr?, ' +
+      'lactate_threshold_hr?, floors?: 5 rising bpm where zone 1..5 start}]. power_zones: [{sport CYCLING|RUNNING, ' +
+      'ftp? (W), floors?: 7 rising W}]. Garmin does NOT recompute floors when a max or threshold changes: send the ' +
+      'floors too (read the current ones with garmin_profile). Queued; the profile is read again after it, see writes.',
+    input: {
+      type: 'object',
+      properties: {
+        weight_kg: { type: 'number', minimum: 20, maximum: 400 },
+        settings: {
+          type: 'object',
+          properties: {
+            height_cm: { type: 'number', minimum: 50, maximum: 260 },
+            birth_date: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' },
+            gender: { type: 'string', enum: ['MALE', 'FEMALE'] },
+            lactate_threshold_hr: { type: 'integer', minimum: 80, maximum: 230 },
+            sleep_time: { type: 'string', pattern: '^\\d{1,2}:\\d{2}$' },
+            wake_time: { type: 'string', pattern: '^\\d{1,2}:\\d{2}$' }
+          }
+        },
+        hr_zones: {
+          type: 'array',
+          maxItems: 6,
+          items: {
+            type: 'object',
+            properties: {
+              sport: { type: 'string', maxLength: 30 },
+              method: { type: 'string', enum: [...HR_METHODS] },
+              max_hr: { type: 'integer', minimum: 100, maximum: 240 },
+              resting_hr: { type: 'integer', minimum: 25, maximum: 120 },
+              lactate_threshold_hr: { type: 'integer', minimum: 80, maximum: 230 },
+              floors: { type: 'array', items: { type: 'integer' }, minItems: HR_FLOORS, maxItems: HR_FLOORS }
+            },
+            required: ['sport']
+          }
+        },
+        power_zones: {
+          type: 'array',
+          maxItems: 4,
+          items: {
+            type: 'object',
+            properties: {
+              sport: { type: 'string', maxLength: 30 },
+              ftp: { type: 'integer', minimum: 30, maximum: 800 },
+              floors: { type: 'array', items: { type: 'integer' }, minItems: POWER_FLOORS, maxItems: POWER_FLOORS }
+            },
+            required: ['sport']
+          }
+        }
+      }
+    },
+    run: (args, ctx) => {
+      const up = (z: Record<string, unknown>) => ({ ...z, sport: String(z.sport ?? 'DEFAULT').toUpperCase() });
+      const change: ProfileChange = {
+        ...(args.weight_kg !== undefined ? { weight_kg: Number(args.weight_kg) } : {}),
+        ...(args.settings && typeof args.settings === 'object' ? { settings: args.settings as ProfileChange['settings'] } : {}),
+        ...(Array.isArray(args.hr_zones) ? { hr_zones: (args.hr_zones as Record<string, unknown>[]).map(up) as ProfileChange['hr_zones'] } : {}),
+        ...(Array.isArray(args.power_zones) ? { power_zones: (args.power_zones as Record<string, unknown>[]).map(up) as ProfileChange['power_zones'] } : {})
+      };
+      const problems = changeProblems(change);
+      if (problems.length) throw new ToolError(problems.join('; '));
+      return ctx.db(async (sql) => queued(ctx, await queueProfileChange(sql, ctx.dataProfileId!, change, BY)));
+    }
+  },
+  {
     name: 'sync_now',
     title: 'Sync a source now',
     readOnly: false,
@@ -342,7 +440,7 @@ export const tools: ExtTool[] = [
     title: 'How the writes to Garmin and Strava ended',
     readOnly: true,
     description:
-      'The writes queued by edit_activity, send_workout, remove_workout and the weight tools: state (queued, running, ' +
+      'The writes queued by edit_activity, send_workout, remove_workout, update_garmin_profile and the weight tools: state (queued, running, ' +
       'done, failed, unsupported), error and result. Give `ids` from a queued answer, or get the last `limit` (default 20).',
     input: {
       type: 'object',

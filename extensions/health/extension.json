@@ -4,11 +4,15 @@
   "short": "Health",
   "description": "Garmin, Strava and Withings in one place: sleep, HRV, readiness, activities and weight, and writes back to them.",
   "needs": "A Garmin Connect account; Strava and Withings optional",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "kind": "native",
   "scope": "profile",
   "accessory": "headband",
   "icon": "heart",
+  "pages": [
+    {"path": "", "label": "Overview", "icon": "heart"},
+    {"path": "profile", "label": "Profile", "icon": "user"}
+  ],
   "shell": 7,
   "schema": "health",
   "services": [
@@ -39,7 +43,7 @@
         "TOKEN_ENCRYPTION_KEY",
         "DEFAULT_PROFILE"
       ],
-      "description": "Syncs Strava and Withings, and runs the writes to Garmin and Strava (workouts, titles, weight)"
+      "description": "Syncs Strava and Withings, and runs the writes to Garmin and Strava (workouts, titles, weight, the Garmin profile and zones)"
     }
   ]
 }

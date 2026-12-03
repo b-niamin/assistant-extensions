@@ -12,7 +12,7 @@ from typing import Any
 from garmin_core.errors import GarminUpstreamError, NotAuthenticated
 from garmin_core.metrics import SUPPORTED_METRICS, MetricsService
 
-from . import normalize
+from . import garmin_profile, normalize
 from .store import Store
 
 log = logging.getLogger("garmin-sync.engine")
@@ -42,8 +42,8 @@ def _err(err: Exception) -> str:
 
 # Share of the progress bar each phase of a pass fills. A backfill spends nearly all of its time on
 # the metric history, so the quick phases get a small slice there.
-PHASES = ("metrics_recent", "activities", "streams", "weight", "planned")
-INCREMENTAL_SHARE = {"metrics_recent": 0.3, "activities": 0.2, "streams": 0.3, "weight": 0.1, "planned": 0.1}
+PHASES = ("metrics_recent", "activities", "streams", "weight", "planned", "profile")
+INCREMENTAL_SHARE = {"metrics_recent": 0.3, "activities": 0.2, "streams": 0.3, "weight": 0.05, "planned": 0.1, "profile": 0.05}
 HISTORY_START = 0.15  # backfill: the quick phases fill 0..15 %, the history the rest
 
 LABELS = {
@@ -52,6 +52,7 @@ LABELS = {
     "streams": "Fetching activity details",
     "weight": "Fetching weight",
     "planned": "Fetching planned workouts",
+    "profile": "Fetching the profile and zones",
     "metrics_history": "Fetching history",
 }
 
@@ -162,6 +163,19 @@ class Engine:
         self.s.replace_planned(profile, start.isoformat(), end.isoformat(), events)
         return len(events)
 
+    def profile(self, profile: str) -> dict[str, Any]:
+        """The user profile, heart-rate and power zones (sync/garmin_profile.py), stored as Garmin answers."""
+        if not hasattr(self.g, "_api_client"):
+            return {"skipped": True}
+        try:
+            snap = garmin_profile.fetch(self.g._api_client(profile))
+        except Exception as e:  # noqa: BLE001
+            if _fatal(e):
+                raise Abort(_err(e)) from e
+            raise
+        self.s.put_garmin_profile(profile, snap)
+        return {"parts": 3 - len(snap["errors"]), **({"errors": snap["errors"]} if snap["errors"] else {})}
+
     # -- passes ----------------------------------------------------------------
     def _phase(self, detail: dict[str, Any], name: str, fn, *args) -> None:  # type: ignore[no-untyped-def]
         self._progress(0, LABELS.get(name, name))
@@ -185,6 +199,7 @@ class Engine:
             "streams": (self.streams, profile, 400 if full else 80),
             "weight": (self.weight, profile, weight_since),
             "planned": (self.planned, profile),
+            "profile": (self.profile, profile),
         }
         try:
             at = 0.0
