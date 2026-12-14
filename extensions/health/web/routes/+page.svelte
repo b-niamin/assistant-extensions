@@ -87,8 +87,8 @@
 
 <PageHead title={t('Training & Health Data')} mascot={false}>
   {#snippet lede()}
-    {new Date().toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' })} ·
-    <a class="sync status {pill?.tone ?? ''}" href="/settings/extensions/health">{pill ? pill.text : t('Garmin not synced yet')}</a>
+    {new Date().toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' })}
+    {#if pill}· <a class="sync status {pill.tone}" href="/settings/extensions/health">{pill.text}</a>{:else if !data.latest.length}· <a class="sync status" href="/settings/extensions/health">{t('Garmin not synced yet')}</a>{/if}
   {/snippet}
 </PageHead>
 

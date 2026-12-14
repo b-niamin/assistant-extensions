@@ -106,9 +106,7 @@
     </form>
   {:else}
     {#if data.description}<p class="desc">{data.description}</p>{/if}
-    <p class="muted">
-      {#if data.strava}{t('On Strava as "{name}".', { name: data.strava.name ?? '' })}{:else}{t('Not on Strava (or Strava is not connected).')}{/if}
-    </p>
+    {#if data.strava}<p class="muted">{t('On Strava as "{name}".', { name: data.strava.name ?? '' })}</p>{/if}
   {/if}
   {#if form?.saved}<p class="muted" role="status">{t('Queued: the service sends it within a few seconds.')}</p>{/if}
   {#each data.writes as w, i (i)}

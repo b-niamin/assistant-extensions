@@ -213,7 +213,6 @@
   "Description": "Opis",
   "Where": "Gdzie",
   "On Strava as \"{name}\".": "Na Stravie jako „{name}”.",
-  "Not on Strava (or Strava is not connected).": "Nie ma na Stravie (albo Strava nie jest podłączona).",
   "Queued: the service sends it within a few seconds.": "W kolejce: usługa wyśle to w ciągu kilku sekund.",
   "The title cannot be empty.": "Tytuł nie może być pusty.",
   "Pick Garmin, Strava or both.": "Wybierz Garmina, Stravę albo oba.",

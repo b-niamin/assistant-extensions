@@ -231,7 +231,7 @@
     }
   }
   .out .cell {
-    color: var(--ink-4);
+    color: var(--ink-3);
   }
   .num {
     align-self: flex-start;

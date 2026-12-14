@@ -6,7 +6,7 @@
       "description": "One calendar for the house: your calendars, ones subscribed from Google, iCloud or Outlook, and what the other apps put on it, like workouts and activities.",
       "kind": "native",
       "scope": "shared",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "shell": 7,
       "accessory": "pencil",
       "i18n": {
@@ -22,7 +22,7 @@
       "description": "Garmin, Strava and Withings in one place: sleep, HRV, readiness, activities and weight, and writes back to them.",
       "kind": "native",
       "scope": "profile",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "shell": 7,
       "service": true,
       "needs": "A Garmin Connect account; Strava and Withings optional",
@@ -76,7 +76,7 @@
       "description": "Training plans with one active, and workouts made of anything: a run, exercises from the library, the sauna. Tick sets, a work and rest timer, the week and the calendar. Built mostly with Claude.",
       "kind": "native",
       "scope": "profile",
-      "version": "1.7.1",
+      "version": "1.8.0",
       "shell": 9,
       "accessory": "headband",
       "i18n": {

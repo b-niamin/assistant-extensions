@@ -4,7 +4,7 @@
   "short": "Health",
   "description": "Garmin, Strava and Withings in one place: sleep, HRV, readiness, activities and weight, and writes back to them.",
   "needs": "A Garmin Connect account; Strava and Withings optional",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "kind": "native",
   "scope": "profile",
   "accessory": "headband",
