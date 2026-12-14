@@ -80,7 +80,7 @@
       </div>
     </form>
   {/if}
-  <p class="muted small">{t('Claude can build a whole plan with its workouts: just ask in the chat.')}</p>
+  <p class="muted small">{t('Claude can build a whole plan with its workouts: just ask it on claude.ai, with the assistant connector on.')}</p>
 </section>
 
 <style>
