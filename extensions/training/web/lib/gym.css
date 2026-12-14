@@ -246,6 +246,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.gym .plan.missed .pi,
+.gym .plan.skipped .pi {
+  opacity: 0.6;
+}
+.gym .plan .marks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
 .gym .plan-del {
   position: relative;
   min-width: 36px;
@@ -819,9 +829,31 @@
   background: var(--fill-2);
 }
 .gym .blocks summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  list-style: none;
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
   cursor: pointer;
+}
+/* A chevron at the end, as on every disclosure in the app, instead of the browser's triangle. */
+.gym .blocks summary::-webkit-details-marker {
+  display: none;
+}
+.gym .blocks summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid var(--ink-4);
+  border-bottom: 2px solid var(--ink-4);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform var(--dur-fast, 180ms) var(--ease-out, ease-out);
+}
+.gym .blocks[open] summary::after {
+  transform: rotate(-135deg) translate(-2px, -2px);
 }
 .gym .blocks .line-sum {
   font-size: var(--text-xs);
@@ -1686,7 +1718,15 @@
 }
 .gym .search {
   width: 100%;
+  min-height: var(--tap, 44px);
   margin-bottom: var(--space-2);
+  padding-left: 36px;
+  border-radius: 12px;
+  /* A magnifier in the field, so it reads as search at a glance. */
+  background: var(--fill-2)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23898781' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4 4'/%3E%3C/svg%3E")
+    no-repeat 11px center / 18px;
+  border-color: transparent;
 }
 .gym .libl {
   margin-bottom: var(--space-3);

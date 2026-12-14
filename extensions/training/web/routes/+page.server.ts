@@ -1,5 +1,5 @@
 import { fail, redirect, todayIn, type ExtActions, type ExtLoad } from '$shell';
-import { deleteTemplate, doneWorkouts, fullLibrary, plans, saveTemplate, sessionById, sessionsIn, templates } from '../lib/db.server';
+import { deleteTemplate, doneWorkouts, fullLibrary, logSession, plans, saveTemplate, sessionById, sessionsIn, templates } from '../lib/db.server';
 import { addDays, isDay, mondayOf } from '../lib/model';
 import { startWorkout, type StartFrom } from '../lib/start.server';
 
@@ -39,6 +39,17 @@ export const actions: ExtActions = {
     const sid = await ctx.db((sql) => startWorkout(sql, ctx.dataProfileId!, day, src));
     if (!sid) return fail(404, { error: ctx.t('It is not there any more.') });
     throw redirect(303, `/training/session/${sid}${src.from === 'empty' ? '?pick=1' : ''}`);
+  },
+  /** A missed workout from the week's list, in one tap: done after all (not logged here) or skipped. */
+  mark: async ({ request }, ctx) => {
+    const f = await request.formData();
+    const how = f.get('status') === 'done' ? 'done' : 'skipped';
+    const p = ctx.dataProfileId!;
+    const ok = await ctx.db(async (sql) => {
+      const s = await sessionById(sql, p, String(f.get('id') ?? ''));
+      return s ? logSession(sql, p, s.id, how, s.result ?? null) : false;
+    });
+    return ok ? { marked: how } : fail(404, { error: ctx.t('It is not there any more.') });
   },
   goal: async ({ request }, ctx) => {
     const f = await request.formData();

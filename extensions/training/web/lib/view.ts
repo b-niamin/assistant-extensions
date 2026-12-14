@@ -38,16 +38,22 @@ export function weekCounts(sessions: Session[]) {
   return { planned, done, minutes };
 }
 
+/** Planned for a day already gone and never started: missed (or done without logging it). */
+export const isMissed = (s: Pick<Session, 'status' | 'day' | 'result'>, today: string): boolean =>
+  s.status === 'planned' && s.day < today && !s.result?.started_at;
+
 export function weekTile(sessions: Session[], today: string, t: Translate = EN): TileData {
   const monday = mondayOf(today);
   const thisWeek = sessions.filter((s) => s.day >= monday && s.day <= addDays(monday, 6));
   const next = sessions.filter((s) => s.status === 'planned' && s.day >= today).slice(0, 4);
   if (!thisWeek.length && !next.length) return { empty: { message: t('No workouts planned. Ask Claude for a plan, or add one on the page.') } };
   const c = weekCounts(thisWeek);
+  const missed = thisWeek.filter((s) => isMissed(s, today)).length;
   return {
     kpis: [
       { label: t('Done'), value: c.done },
-      { label: t('Still to do'), value: thisWeek.filter((s) => s.status === 'planned').length }
+      { label: t('Still to do'), value: thisWeek.filter((s) => s.status === 'planned' && s.day >= today).length },
+      ...(missed ? [{ label: t('Missed'), value: missed }] : [])
     ],
     list: next.map((s) => ({
       label: `${s.title} · ${t(SPORT_LABELS[s.sport])}`,

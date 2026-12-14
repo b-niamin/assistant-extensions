@@ -599,5 +599,11 @@
   "Start over": "Od nowa",
   "Rest now": "Przerwa teraz",
   "Stop": "Stop",
-  "Rest after a set, seconds": "Przerwa po serii, w sekundach"
+  "Rest after a set, seconds": "Przerwa po serii, w sekundach",
+  "Discard this workout?": "Odrzucić ten trening?",
+  "Done: {title}": "Zrobione: {title}",
+  "It is deleted, with everything ticked in it.": "Zniknie razem ze wszystkim, co odhaczone.",
+  "Keep it": "Zostaw",
+  "Missed": "Opuszczone",
+  "missed?": "opuszczony?"
 }

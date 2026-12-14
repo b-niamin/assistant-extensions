@@ -387,11 +387,9 @@
       say(t('Saved the template “{name}”', { name: tplName.trim() }));
     }
   }
+  // "Discard" asks first, in the shared yes/no dialog: it deletes the workout.
+  let discarding = $state(false);
   async function discard() {
-    if (confirm !== 'discard') {
-      confirm = 'discard';
-      return;
-    }
     clearTimeout(timer);
     timer = undefined;
     rest?.stop();
@@ -448,7 +446,7 @@
   <label>{t('Date')} <input type="date" bind:value={day} onchange={queue} /></label>
   <span class="wk-acts">
     <button type="button" class="btn btn-sm" onclick={() => (sheet = { mode: 'details' })}>{t('Details')}</button>
-    <button type="button" class="btn-danger btn-sm" onclick={discard}>{confirm === 'discard' ? t('Sure?') : t('Discard')}</button>
+    <button type="button" class="btn-danger btn-sm" onclick={() => (discarding = true)}>{t('Discard')}</button>
   </span>
 </div>
 
@@ -580,7 +578,8 @@
 </div>
 
 <button type="button" class="btn-tinted btn-block" style:margin="4px 0 10px" onclick={() => (sheet = { mode: 'pick' })}>+ {t('Add an exercise or a run')}</button>
-{#if items.length}
+<!-- One Finish: the bar at the top has it while it shows (a plan, a running clock); otherwise it is here. -->
+{#if items.length && !(total || live)}
   {#if status === 'done'}
     <button type="button" class="btn-primary btn-lg btn-block" onclick={() => (sheet = { mode: 'summary' })}>{t('Summary')}</button>
   {:else}
@@ -599,6 +598,15 @@
   confirm={t('Finish')}
   cancel={t('Not yet')}
   onconfirm={finish} />
+<Confirm
+  bind:open={discarding}
+  danger
+  mood="tired"
+  title={t('Discard this workout?')}
+  message={t('It is deleted, with everything ticked in it.')}
+  confirm={t('Discard')}
+  cancel={t('Keep it')}
+  onconfirm={discard} />
 
 <canvas class="fx" bind:this={fx}></canvas>
 

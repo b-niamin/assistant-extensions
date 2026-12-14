@@ -6,7 +6,7 @@
   import { MUSCLES, type LibraryEntry } from '../lib/library';
   import { addDays, itemsLine, type Session } from '../lib/model';
   import BodyMap from '../lib/ui/BodyMap.svelte';
-  import { weekRange } from '../lib/view';
+  import { isMissed, weekRange } from '../lib/view';
   import Stack from '../lib/ui/Stack.svelte';
   import type { load } from './+page.server';
 
@@ -52,7 +52,8 @@
   const stale = $derived(MUSCLE_IDS.filter((m) => rec[m] == null || rec[m]! > 7).map((m) => t(MUSCLES[m])));
   let confirmDel = $state<string | null>(null);
   let naming = $state(false);
-  const statusOf = (s: Session) => (s.status === 'done' ? t('done') : s.status === 'skipped' ? t('skipped') : s.result?.started_at ? t('in progress') : t('planned'));
+  const statusOf = (s: Session) =>
+    s.status === 'done' ? t('done') : s.status === 'skipped' ? t('skipped') : s.result?.started_at ? t('in progress') : isMissed(s, data.today) ? t('missed?') : t('planned');
 </script>
 
 <svelte:head><title>{t('Training Plans')} · {t('Assistant')}</title></svelte:head>
@@ -140,12 +141,22 @@
       </div>
       {#if data.active}<div class="small muted">{t('Plan')}: <a class="link" href="/training/plans/{data.active.id}">{data.active.name}</a></div>{/if}
       {#each data.sessions as s (s.id)}
-        <div class="plan">
+        {@const missed = isMissed(s, data.today)}
+        <div class="plan" class:missed class:skipped={s.status === 'skipped'}>
           <a class="pi" href="/training/session/{s.id}">
             <Stack items={s.items} />
             <span class="ptx"><span class="pn">{s.title}</span><span class="pm">{cap(shortDay(s.day))}{s.time_local ? ` ${s.time_local}` : ''} · {statusOf(s)}{s.items.length ? ` · ${itemsLine(s.items, t, 3)}` : ''}</span></span>
           </a>
-          {#if s.status === 'done'}<a class="btn btn-icon btn-sm done" href="/training/session/{s.id}" aria-label={t('Done')}><Icon name="check" size={18} /></a>{:else}<a class="btn-tinted btn-sm" href="/training/session/{s.id}">{s.day === data.today ? t('Start') : t('Open')}</a>{/if}
+          {#if s.status === 'done'}<a class="btn btn-icon btn-sm done" href="/training/session/{s.id}" aria-label={t('Done')}><Icon name="check" size={18} /></a>
+          {:else if missed}
+            <!-- A day gone by: say what happened in one tap, no need to open it. -->
+            <form method="POST" action="?/mark" class="marks" use:enhance>
+              <input type="hidden" name="id" value={s.id} />
+              <button class="btn btn-sm" name="status" value="skipped">{t('Skip')}</button>
+              <button class="btn btn-icon btn-sm" name="status" value="done" aria-label={t('Done: {title}', { title: s.title })} title={t('Done')}><Icon name="check" size={18} /></button>
+            </form>
+          {:else if s.status === 'skipped'}<span class="small muted">{t('skipped')}</span>
+          {:else}<a class="btn-tinted btn-sm" href="/training/session/{s.id}">{s.day === data.today ? t('Start') : t('Open')}</a>{/if}
         </div>
       {:else}
         <div class="muted small" style:padding-top="6px">{data.active ? t('Nothing planned this week.') : t('No plan yet. Ask Claude for one, e.g. "Plan me 8 weeks to a 10 km under 50 minutes." Or start a workout above.')}</div>

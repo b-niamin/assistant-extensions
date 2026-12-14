@@ -19,26 +19,29 @@
     return [...by.entries()];
   });
   const dayName = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(t.locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  /** A plan's first or last day, in the app's language ("7 gru 2026"); … when it has none. */
+  const fullDay = (d: string | null) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString(t.locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '…');
   const statusText = (s: string) => (s === 'done' ? t('done') : s === 'skipped' ? t('skipped') : t('planned'));
   const stateText = $derived(pl.state === 'active' ? t('Active') : pl.state === 'waiting' ? t('Waiting') : t('Finished'));
 </script>
 
 <svelte:head><title>{pl.name} · {t('Training Plans')}</title></svelte:head>
 
-<PageHead title={pl.name} sub={`${stateText}${pl.start_day || pl.end_day ? ` · ${pl.start_day ?? '…'} – ${pl.end_day ?? '…'}` : ''}`} back={{ href: '/training/plans', label: t('Plans') }} />
+<PageHead title={pl.name} sub={`${stateText}${pl.start_day || pl.end_day ? ` · ${fullDay(pl.start_day)} – ${fullDay(pl.end_day)}` : ''}`} back={{ href: '/training/plans', label: t('Plans') }} />
 {#if pl.goal}<p class="muted goal">{pl.goal}</p>{/if}
 
+<!-- One main action; the plan's state and Edit as quiet links beside it. -->
 <div class="actions rise">
-  <a class="btn btn-primary" href="/training/session/new?plan={pl.id}&day={data.today}">{t('Add a workout')}</a>
+  <a class="btn-primary" href="/training/session/new?plan={pl.id}&day={data.today}">{t('Add a workout')}</a>
   <form method="POST" action="?/state" use:enhance class="row">
     {#if pl.state === 'active'}
-      <button class="btn" name="how" value="pause">{t('Set aside')}</button>
+      <button class="btn-plain" name="how" value="pause">{t('Set aside')}</button>
       <button class="btn-plain" name="how" value="finish">{t('Mark finished')}</button>
     {:else if pl.state === 'waiting'}
-      <button class="btn" name="how" value="activate">{t('Make active')}</button>
+      <button class="btn-plain" name="how" value="activate">{t('Make active')}</button>
       <button class="btn-plain" name="how" value="finish">{t('Mark finished')}</button>
     {:else}
-      <button class="btn" name="how" value="activate">{t('Make active again')}</button>
+      <button class="btn-plain" name="how" value="activate">{t('Make active again')}</button>
       <button class="btn-plain" name="how" value="reopen">{t('Back to waiting')}</button>
     {/if}
   </form>
@@ -111,14 +114,14 @@
   }
   .actions {
     display: flex;
-    gap: var(--space-2);
+    gap: var(--space-1) var(--space-2);
     flex-wrap: wrap;
     align-items: center;
     margin-bottom: var(--space-4);
   }
   .row {
     display: flex;
-    gap: var(--space-2);
+    gap: var(--space-1);
     align-items: center;
     flex-wrap: wrap;
   }
