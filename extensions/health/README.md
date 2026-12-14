@@ -13,17 +13,17 @@ Kind `native`, scope `profile`, schema `health`.
 ## Install
 
 ```sh
-node scripts/ext.mjs install health     # in the assistant checkout (or the app's terminal)
-# garmin-sync starts in the worker within seconds (System settings -> Worker). Then, in the app's terminal, once
-# (or the button in System settings -> Training & Health Data, which runs it there):
-ext-run health garmin-sync python -m sync login   # the password is never stored
+# System settings -> Apps -> Extend the system -> Install (or on the server: sudo ./assistant.sh ext install health)
+# garmin-sync starts in the worker within seconds (System settings -> Worker). Then once, on the server, in the
+# app's folder (System settings -> Training & Health Data shows the command with your profile):
+sudo docker compose exec -it worker ext-run health garmin-sync python -m sync login   # the password is never stored
 ```
 
 Strava and Withings (optional) use your own free API app of each (strava.com/settings/api,
-developer.withings.com). The button on their card in System settings runs the sign-in in the terminal:
+developer.withings.com). Their card in System settings shows the sign-in to run on the server:
 
 ```sh
-ext-run health connectors python -m sync connect strava     # or withings
+sudo docker compose exec -it worker ext-run health connectors python -m sync connect strava     # or withings
 ```
 
 It asks for the app's client ID and secret and gives you the link to allow access. Set the app's callback

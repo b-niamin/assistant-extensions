@@ -12,7 +12,7 @@ export const PROVIDERS: Record<Provider, { name: string; what: string; apps: str
   withings: { name: 'Withings', what: 'weight and body composition from the scale', apps: 'https://developer.withings.com/dashboard/' }
 };
 
-/** Run by the card's button in the app's terminal (ext-run reaches the worker). */
+/** Run on the server, in the app's folder (`docker compose exec -it worker ext-run ...`; the panel shows it so). */
 export const connectCommand = (provider: Provider, profile: string) => `ext-run health connectors python -m sync connect ${provider} --profile ${profile}`;
 
 export interface ProviderInfo {
@@ -37,9 +37,9 @@ export function providerSource(provider: Provider, info: ProviderInfo, profile: 
   if (state !== 'connected') {
     src.help =
       state === 'reconnect'
-        ? t('{name} no longer accepts the saved login. Sign in again: the button runs it in the terminal at the bottom.', { name: p.name })
+        ? t('{name} no longer accepts the saved login. Sign in again on the server, with the command below.', { name: p.name })
         : t(
-            'Uses your own {name} API app (free, at {apps}): the button runs the sign-in in the terminal at the bottom, which asks for its client ID and secret and gives you a link to allow access. Brings in {what}.',
+            'Uses your own {name} API app (free, at {apps}): the command below, run on the server, asks for its client ID and secret and gives you a link to allow access. Brings in {what}.',
             { name: p.name, apps: p.apps, what: t(p.what) }
           );
     src.command = connectCommand(provider, profile);

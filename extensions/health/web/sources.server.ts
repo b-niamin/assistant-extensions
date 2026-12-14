@@ -9,7 +9,7 @@ import { providerInfo, requestSync, setOption } from './lib/connectors.server';
 import { syncOverview } from './lib/sync.server';
 import { describeSync, garminSource, longDay, olderLimit } from './lib/sync';
 
-// Run by the panel's button in the app's terminal; ext-run reaches the worker (shell 4).
+// Run on the server, in the app's folder: the panel shows it with `docker compose exec -it worker` in front.
 const login = (profile: string) => `ext-run health garmin-sync python -m sync login --profile ${profile}`;
 
 export const sources: ExtSources = {

@@ -10,7 +10,8 @@ Rules of the shell's `AGENTS.md` and `specs/002-extensions.md` apply. In short:
 
 ## Data
 
-Every table is keyed by `profile_id` (read with `psql "$CLAUDE_RO_DATABASE_URL"`, or the `health__*` tools):
+Every table is keyed by `profile_id` (read with the `health__*` tools, or on a dev machine
+`docker exec -it assistant-dev-db psql -U assistant`):
 
 | Table | What |
 |---|---|
@@ -49,8 +50,8 @@ and the tools never talk to a source: they insert into `health.outbox` and the s
 Garmin writes beyond workouts (weigh-in, activity name and description) are in `sync/garmin_writes.py`
 (paths are ASSUMPTIONs, like garmin_core's workout paths).
 
-- Sign-in, once per profile and source, in the app's terminal (the card's button runs it):
-  `ext-run health connectors python -m sync connect strava|withings [--profile <id>] [--app https://<this app>]`.
+- Sign-in, once per profile and source, on the server in the app's folder (the card shows the command):
+  `docker compose exec -it worker ext-run health connectors python -m sync connect strava|withings [--profile <id>] [--app https://<this app>]`.
   It asks for the owner's own API app (client ID, secret: never shown again), prints the provider's
   "Allow" link; the provider sends the browser to `/health/oauth`, which stores the code for that sign-in
   (`web/routes/oauth`), and the command trades it for tokens. Strava: callback domain = the app's host;
@@ -85,8 +86,8 @@ put new logic in `sync/`. Each pass runs as a fresh process, so edits go live on
 `TOKEN_ENCRYPTION_KEY`; the worker restarts it when its files change. Tests:
 `cd services/garmin-sync && python3 -m pytest -q`.
 
-- Login, once per profile, in the app's terminal: `ext-run health garmin-sync python -m sync login [--profile <id>]`
-  (on the host: `docker compose exec -it worker ext-run ...`)
+- Login, once per profile, on the server in the app's folder (the card shows the command):
+  `docker compose exec -it worker ext-run health garmin-sync python -m sync login [--profile <id>]`
   (email, password via getpass, MFA code). The password is never stored, only the encrypted token.
 - `python -m sync backfill [--since 2020-01-01]`: full history, resumable. The first one after a login is
   queued by itself (5 years back, stops after a year without data); older data is asked for in System
