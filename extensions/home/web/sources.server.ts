@@ -1,7 +1,7 @@
 /**
  * "Connected accounts" in this extension's System settings panel (spec 002): Home Assistant, whose address
  * and token are typed right in the card (`fields`), the connection checked live, and what the board
- * watches (set by Claude or Codex through home__configure). Calendar subscriptions live in the Calendar app.
+ * watches (set by Claude through home__configure). Calendar subscriptions live in the Calendar app.
  */
 import type { ExtensionContext, ExtSources, SourceStatus, Translate } from '$shell';
 import { HaError } from './lib/ha.server';
@@ -64,7 +64,7 @@ async function homeAssistantCard(ctx: ExtensionContext): Promise<SourceStatus> {
       { label: t('HA calendars'), value: String(p.calendars) },
       { label: t('Refresh'), value: every(p.refresh, t) }
     ],
-    actions: [{ id: 'check', label: t('Check connection'), help: t('What the board watches is set by Claude or Codex: ask in the terminal.') }]
+    actions: [{ id: 'check', label: t('Check connection'), help: t('What the board watches is set by Claude through the assistant connector (claude.ai): just ask it.') }]
   };
 }
 

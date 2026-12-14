@@ -41,7 +41,7 @@
       "description": "A calm board for the house: lights, doors and windows, camera alerts, weather with warnings and today's calendar, from Home Assistant.",
       "kind": "native",
       "scope": "shared",
-      "version": "2.3.0",
+      "version": "2.3.1",
       "shell": 7,
       "needs": "Home Assistant with a long-lived access token",
       "accessory": "bulb",

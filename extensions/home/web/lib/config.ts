@@ -1,5 +1,5 @@
 /**
- * What the board watches: set by Claude or Codex through the `home__configure` tool (not a settings form),
+ * What the board watches: set by Claude through the `home__configure` tool (not a settings form),
  * kept as one JSON value in the extension's KV under "config". Pure: parse, validate, merge.
  */
 import { parsePatterns } from './home';

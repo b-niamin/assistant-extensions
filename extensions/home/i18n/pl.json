@@ -165,7 +165,7 @@
   "HA calendars": "Kalendarze HA",
   "Refresh": "Odświeżanie",
   "Check connection": "Sprawdź połączenie",
-  "What the board watches is set by Claude or Codex: ask in the terminal.": "To, co obserwuje tablica, ustawia Claude albo Codex: zapytaj w terminalu.",
+  "What the board watches is set by Claude through the assistant connector (claude.ai): just ask it.": "To, co obserwuje tablica, ustawia Claude przez konektor asystenta (claude.ai): po prostu go poproś.",
   "Unknown action.": "Nieznana akcja.",
   "Saved. Add both the address and the token to connect.": "Zapisano. Dodaj adres i token, żeby połączyć.",
   "Connected to Home Assistant{where}: {lights}, {contacts}.": "Połączono z Home Assistant{where}: {lights}, {contacts}.",

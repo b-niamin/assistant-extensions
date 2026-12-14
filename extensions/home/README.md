@@ -32,7 +32,7 @@ Calendar subscription links (ICS or webcal) are added in the **Calendar** app's 
 Below, under Settings, the **weather location**: `Warszawa` or `52.23, 21.01`; empty = the home location
 set in Home Assistant.
 
-Everything else is set by talking to Claude or Codex in the terminal ("watch only the living room lamps",
+Everything else is set by talking to Claude through the assistant connector ("watch only the living room lamps",
 "alert me when the driveway camera sees a person", "refresh every 30 s"). They use the extension's
 tools: `home__entities` to find ids, `home__configure` to change what the board watches:
 
