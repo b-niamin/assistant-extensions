@@ -1,5 +1,6 @@
 # Checks every push and pull request (audit report T2): each extension against the core on GitHub main
-# (ext check, vitest, svelte-check), the Python services' tests, and that catalog.json is made from the folders.
+# (ext check, vitest, svelte-check), the Python services' tests, that catalog.json is made from the folders,
+# and that a changed extension carries a higher version.
 name: CI
 on:
   push:
@@ -19,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/checkout@v7
         with:
           repository: b-niamin/assistant
@@ -30,6 +33,9 @@ jobs:
           cache-dependency-path: .core/apps/web/package-lock.json
       - name: catalog.json is made from the extensions
         run: node scripts/build-catalog.mjs --check
+      - name: A changed extension has a higher version (servers install only those)
+        if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+        run: node scripts/check-versions.mjs "${{ github.event.before || github.event.pull_request.base.sha }}"
       - run: npm ci --no-audit --no-fund
         working-directory: .core/apps/web
       - name: ext check (manifests, imports, routes, translations)

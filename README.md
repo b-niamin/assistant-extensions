@@ -5,7 +5,7 @@
 # Assistant extensions
 
 Extensions for [Assistant](https://github.com/b-niamin/assistant).
-`extensions/` holds ones you install as they are, and the working examples Claude reads when it builds a new one.
+`extensions/` holds ones you install as they are, and the working examples to start your own from.
 
 [Ready to use](#ready-to-use) · [Install](#install) · [Write your own](#write-your-own)
 
@@ -74,9 +74,8 @@ An activity in Training & Health Data:
 
 ## Tools for Claude
 
-Each extension adds tools to the assistant's MCP server, which Claude uses from claude.ai (the Claude
-connector) or from the app's terminal. Besides the generic ones (`describe` and `query`, or `read_data`
-and `write_data`):
+Each extension adds tools to the assistant's MCP server, which Claude uses from claude.ai and the Claude
+apps (the Claude connector):
 
 | Extension | Reads | Writes |
 |---|---|---|
@@ -101,33 +100,41 @@ With a new Assistant:
 curl -fsSL https://raw.githubusercontent.com/b-niamin/assistant/main/install.sh | sudo sh -s -- health training home monitor calendar
 ```
 
-In a running instance: **System settings → Extend the system**, or ask Claude *"add the training plan"*.
+In a running instance: **System settings → Apps → Extend the system**. New versions arrive by themselves
+(System settings → Updates → Apps: Automatic) or with Update in System settings → Apps.
 Command-line install and updates: [docs/install.md](docs/install.md).
 
 ## Write your own
 
-Ask Claude in your instance, e.g. *"build me a habit tracker based on &lt;link&gt;"*. A repo, an app from
-[onefile-apps](https://github.com/b-niamin/onefile-apps) or a description is the starting point; Claude
-writes the extension from scratch, reads a ready-made one here as a working example (`home`: a connected
-service with a token, `health`: per-profile data with tiles), uses the app's layout and components, and
-records the source as `inspiredBy`.
+Fork this repo (or keep your own extensions in a copy of it), point your server at it with
+`EXTENSIONS_REPO=https://github.com/<you>/<repo>` in its `.env`, and work on your computer with the core
+next to it:
 
-```mermaid
-flowchart LR
-  idea(["idea, repo or onefile app"]) --> claude["Claude in your instance"]
-  ready -. "read as examples" .-> claude
-  claude --> ext["your extension<br/>page, tiles, tools, tables"]
-  ready[("extensions/")] -- "ext install" --> ext
+```sh
+git clone https://github.com/b-niamin/assistant
+git clone https://github.com/<you>/assistant-extensions
+cd assistant-extensions
+npm run dev                          # the app at http://localhost:5173 (password "dev"), live reload
+npm run check health                 # what CI checks: ext check, tests, types
+npm run release health -m "..."      # version +1 (patch; minor, major), catalog.json, a commit
+git push                             # the server installs it within minutes (or on Update)
 ```
 
-Folder layout: [docs/extension-layout.md](docs/extension-layout.md). Full contract:
-[spec 002](https://github.com/b-niamin/assistant/blob/main/specs/002-extensions.md) in the core repo.
-To publish an extension here, add its folder and run `node scripts/build-catalog.mjs`, which remakes
-[`catalog.json`](catalog.json) from the manifests.
+A new extension: copy the folder of one that is close (`home`: a connected service with a token, `health`:
+per-profile data with tiles, `calendar`: a shared one), or start from the core's template:
+`EXTENSIONS_DIR=$PWD/extensions node ../assistant/scripts/ext.mjs new <id>`. Then add it in System settings →
+Apps → Extend the system on the server. Claude Code (or another coding agent) in the core checkout follows
+the `add-extension` and `new-extension` skills there, and reaches the running dev app's tools over MCP.
+
+CI refuses a change to an extension whose `version` did not grow: servers install new code only with a
+higher version. Folder layout: [docs/extension-layout.md](docs/extension-layout.md). Full contract:
+[spec 002](https://github.com/b-niamin/assistant/blob/main/specs/002-extensions.md) and the development loop
+in [docs/extensions.md](https://github.com/b-niamin/assistant/blob/main/docs/extensions.md#the-development-loop)
+in the core repo.
 
 ## Languages
 
 Every extension here speaks English and Polish. Texts sit in the code in English and are translated in
 `i18n/<lang>.json` ([spec 007](https://github.com/b-niamin/assistant/blob/main/specs/007-languages.md)).
-When your instance uses a language an extension lacks, Claude translates it on install;
-`ext languages` lists the gaps. The store listing takes its name, description and `needs` from the same files.
+An extension that lacks a language of your instance shows its English texts there; `npm run check` checks
+the Polish files. The store listing takes its name, description and `needs` from the same files.

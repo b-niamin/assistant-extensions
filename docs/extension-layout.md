@@ -6,7 +6,7 @@ What a folder in [`extensions/`](../extensions) holds. Back to the [README](../R
 <id>/
   extension.json       manifest (id, name, kind native|onefile, scope profile|shared, settings,
                        services and jobs: background work the core's worker runs, spec 002)
-  README.md AGENTS.md  rules for AI agents (CLAUDE.md: `@AGENTS.md`)
+  README.md AGENTS.md  what it is; its tables and rules for whoever changes it (CLAUDE.md: `@AGENTS.md`)
   web/routes/**        native: SvelteKit routes, mounted at /<id>
   web/lib/**           components, helpers, *.test.ts (run by the core's vitest)
   web/routes/settings/ native: an extra view at /<id>/settings, linked from its panel in System settings
