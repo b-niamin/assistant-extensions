@@ -2,6 +2,6 @@
 # its own; Dependabot proposes the bumps. Test tools are in requirements-dev.txt (not installed here).
 # garmy: garmin_core/garmy_client.py is coupled to its shapes (open-vitals spec 096).
 garmy==2.0.0
-curl_cffi==0.17.0
+curl_cffi==0.17.1
 cryptography==50.0.2
 psycopg[binary]==3.3.9
