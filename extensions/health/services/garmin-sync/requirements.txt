@@ -4,4 +4,4 @@
 garmy==2.0.0
 curl_cffi==0.17.0
 cryptography==50.0.2
-psycopg[binary]==3.3.9
+psycopg[binary]==3.3.10
